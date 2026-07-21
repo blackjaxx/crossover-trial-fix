@@ -20,7 +20,13 @@ CrossOver 通过以下方式记录试用信息：
 
 脚本将上述文件中的日期回拨，从而重置试用倒计时。
 
-### 第一步：下载脚本
+## 使用教程
+
+### 方法一：终端下载运行（推荐）
+
+适合习惯用命令行的用户。
+
+#### 第一步：下载脚本
 
 打开终端（在"启动台"→"其他"→"终端"），执行以下命令下载脚本：
 
@@ -30,23 +36,59 @@ curl -O https://raw.githubusercontent.com/blackjaxx/crossover-trial-fix/main/cro
 
 > 💡 下载后会保存在你当前所在的目录（默认是你的用户主文件夹 `~`）。
 
-### 第二步：添加执行权限
+#### 第二步：添加执行权限
 
 ```bash
 chmod +x crossover-trial-reset.sh
 ```
 
-### 第三步：关闭 CrossOver
+#### 第三步：关闭 CrossOver
 
 如果 CrossOver 正在运行，请先完全退出它（菜单栏 → CrossOver → 退出 CrossOver，或快捷键 `⌘Q`）。
 
-### 第四步：运行脚本
+#### 第四步：运行脚本
 
 ```bash
 ./crossover-trial-reset.sh
 ```
 
-### 脚本执行过程
+---
+
+### 方法二：拖入终端运行（更简单）
+
+适合不想敲命令的用户。
+
+#### 第一步：下载脚本
+
+在浏览器中打开以下链接，脚本会自动下载到你的"下载"文件夹：
+
+👉 https://raw.githubusercontent.com/blackjaxx/crossover-trial-fix/main/crossover-trial-reset.sh
+
+或点击仓库页面中的 `crossover-trial-reset.sh` 文件 → 右上角 **Raw** 按钮 → 按 `⌘S` 保存到本地。
+
+#### 第二步：添加执行权限并运行
+
+**方式 A（两步走）：**
+
+1. 打开终端（在"启动台"→"其他"→"终端"）
+2. 在终端中输入 `chmod +x `（注意最后有一个空格）
+3. 从 Finder 中将下载的 `crossover-trial-reset.sh` 文件拖入终端窗口（会自动补全文件路径）
+4. 按回车执行
+5. 再输入 `./crossover-trial-reset.sh` 按回车运行
+
+**方式 B（一步到位）：**
+
+直接把脚本文件从 Finder 拖入终端窗口，按回车即可执行。
+
+> 💡 拖入终端时，终端会自动填入文件的完整路径，无需手动输入任何命令。
+
+#### 第三步：关闭 CrossOver
+
+如果 CrossOver 正在运行，请先完全退出它。
+
+---
+
+### 脚本执行过程（两种方法通用）
 
 运行后终端会输出以下信息（无需任何操作，自动完成）：
 
@@ -67,7 +109,7 @@ Started at: 2026-07-21 ...
 
 运行结束后 CrossOver 会自动启动，此时试用期已重置。
 
-### 第五步：验证
+### 验证
 
 打开 CrossOver，查看菜单栏 → **CrossOver → 关于 CrossOver**，应该能看到试用天数已恢复为 14 天。
 
