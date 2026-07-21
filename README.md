@@ -2,6 +2,14 @@
 
 一个 macOS 脚本，用于重置 CrossOver 的 14 天试用期。
 
+## ✅ 测试环境
+
+| 项目 | 版本 |
+|------|------|
+| 操作系统 | macOS 26.5.2 |
+| CrossOver | 26.2 |
+| 测试结果 | ✅ 重置成功，可继续试用 |
+
 ## 原理
 
 CrossOver 通过以下方式记录试用信息：
@@ -12,27 +20,117 @@ CrossOver 通过以下方式记录试用信息：
 
 脚本将上述文件中的日期回拨，从而重置试用倒计时。
 
-## 使用方式
+## 小白使用教程
+
+### 第一步：下载脚本
+
+打开终端（在"启动台"→"其他"→"终端"），执行以下命令下载脚本：
+
+```bash
+curl -O https://raw.githubusercontent.com/blackjaxx/crossover-trial-fix/main/crossover-trial-reset.sh
+```
+
+> 💡 下载后会保存在你当前所在的目录（默认是你的用户主文件夹 `~`）。
+
+### 第二步：添加执行权限
 
 ```bash
 chmod +x crossover-trial-reset.sh
+```
+
+### 第三步：关闭 CrossOver
+
+如果 CrossOver 正在运行，请先完全退出它（菜单栏 → CrossOver → 退出 CrossOver，或快捷键 `⌘Q`）。
+
+### 第四步：运行脚本
+
+```bash
 ./crossover-trial-reset.sh
 ```
 
-脚本会自动完成：
+### 脚本执行过程
 
-1. 杀掉运行中的 CrossOver 进程
-2. 将 plist 中的日期回拨 3 小时
-3. 清理各 Bottle 中的 system.reg 试用条目
-4. 删除 .update-timestamp 文件
-5. 自动启动 CrossOver
+运行后终端会输出以下信息（无需任何操作，自动完成）：
+
+```
+=== CrossOver Trial Reset Script ===
+Started at: 2026-07-21 ...
+
+[INFO] CrossOver path: /Applications/CrossOver.app/Contents/MacOS
+[INFO] Killing running CrossOver processes...
+[INFO] Updating trial start date in preferences...
+[INFO] Cleaning system.reg entries from bottles...
+  → Cleaned /Users/xxx/Library/Application Support/CrossOver/Bottles/.../system.reg
+[INFO] Removing .update-timestamp files...
+  → Deleted /Users/xxx/Library/Application Support/CrossOver/Bottles/.../.update-timestamp
+[INFO] Launching CrossOver...
+=== Done ===
+```
+
+运行结束后 CrossOver 会自动启动，此时试用期已重置。
+
+### 第五步：验证
+
+打开 CrossOver，查看菜单栏 → **CrossOver → 关于 CrossOver**，应该能看到试用天数已恢复为 14 天。
+
+## 进阶用法
+
+### 定时自动重置（推荐）
+
+如果你不想每次手动运行，可以用 crontab 设置定时任务，每 14 天自动执行一次：
+
+```bash
+# 编辑 crontab
+crontab -e
+```
+
+添加以下行（每月 1 日和 15 日凌晨 3 点自动重置）：
+
+```
+0 3 1,15 * * $HOME/crossover-trial-reset.sh
+```
+
+### 放到 LaunchAgent 开机自启
+
+创建文件 `~/Library/LaunchAgents/com.user.crossover-reset.plist`，填入以下内容：
+
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN"
+  "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>com.user.crossover-reset</string>
+    <key>ProgramArguments</key>
+    <array>
+        <string>/Users/你的用户名/crossover-trial-reset.sh</string>
+    </array>
+    <key>StartCalendarInterval</key>
+    <dict>
+        <key>Day</key>
+        <integer>15</integer>
+        <key>Hour</key>
+        <integer>3</integer>
+        <key>Minute</key>
+        <integer>0</integer>
+    </dict>
+</dict>
+</plist>
+```
+
+然后加载：
+
+```bash
+launchctl load ~/Library/LaunchAgents/com.user.crossover-reset.plist
+```
 
 ## 注意事项
 
-- ⚠️ 请在关闭 CrossOver 后运行（脚本会强制结束进程）
-- 每次试用用完可再次运行此脚本
-- 建议搭配 `crontab` 定时执行，避免手动操作
+- ⚠️ **运行前请关闭 CrossOver**（脚本会强制结束进程，未保存的数据可能丢失）
+- 每次 14 天试用到期后，再次运行此脚本即可
 - 仅适用于 macOS（CrossOver for Mac）
+- 脚本不会影响你已安装的 Bottle 和 Windows 软件
 
 ## 免责声明
 
