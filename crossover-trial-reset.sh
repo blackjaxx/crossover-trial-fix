@@ -36,7 +36,7 @@ else
 fi
 
 # 清理各 Bottle 中的 system.reg 条目
-BOTTLE_DIR=~/Library/Application\ Support/CrossOver/Bottles
+BOTTLE_DIR="$HOME/Library/Application Support/CrossOver/Bottles"
 echo "[INFO] Cleaning system.reg entries from bottles..."
 for file in "${BOTTLE_DIR}"/*/system.reg; do
     [ -f "${file}" ] || continue
