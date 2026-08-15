@@ -20,6 +20,23 @@ CrossOver 通过以下方式记录试用信息：
 
 脚本将上述文件中的日期回拨，从而重置试用倒计时。
 
+### plist 实际存放位置
+
+CrossOver 26 起是 **sandboxed 应用**，`com.codeweavers.CrossOver.plist` 不在传统的 `~/Library/Preferences/`，而在沙盒容器里：
+
+| 路径 | 适用情况 |
+|------|----------|
+| `~/Library/Containers/com.codeweavers.CrossOver/Data/Library/Preferences/com.codeweavers.CrossOver.plist` | **CrossOver 26+（默认）** |
+| `~/Library/Preferences/com.codeweavers.CrossOver.plist` | 旧版非沙盒 CrossOver |
+
+脚本会按上表顺序自动探测，找到第一个存在的就改它。运行后日志里会打印实际改的路径：
+
+```
+[INFO] Updating trial start date in: /Users/xxx/Library/Containers/com.codeweavers.CrossOver/Data/Library/Preferences/com.codeweavers.CrossOver.plist
+```
+
+如果只看到 `[WARNING] CrossOver plist not found in either ...`，说明你这台机器上 CrossOver 还没跑过、plist 还没生成——先正常启动一次 CrossOver 再跑脚本。
+
 ## 使用教程
 
 ### 方法一：终端下载运行（推荐）
@@ -94,11 +111,12 @@ chmod +x crossover-trial-reset.sh
 
 ```
 === CrossOver Trial Reset Script ===
-Started at: 2026-07-21 ...
+Started at: 2026-08-15 ...
 
-[INFO] CrossOver path: /Applications/CrossOver.app/Contents/MacOS
-[INFO] Killing running CrossOver processes...
-[INFO] Updating trial start date in preferences...
+[INFO] CrossOver path: /Applications/CrossOver.app
+[INFO] Quitting CrossOver gracefully...
+[INFO] CrossOver exited.    # 若没在跑则显示 "No running CrossOver processes found."
+[INFO] Updating trial start date in: /Users/xxx/Library/Containers/com.codeweavers.CrossOver/Data/Library/Preferences/com.codeweavers.CrossOver.plist
 [INFO] Cleaning system.reg entries from bottles...
   → Cleaned /Users/xxx/Library/Application Support/CrossOver/Bottles/.../system.reg
 [INFO] Removing .update-timestamp files...
@@ -114,6 +132,13 @@ Started at: 2026-07-21 ...
 打开 CrossOver，查看菜单栏 → **CrossOver → 关于 CrossOver**，应该能看到试用天数已恢复为 14 天。
 
 ## 进阶用法
+
+> 下面的定时/自启都需要脚本存放在**固定路径**且**可执行**。建议放到 `~/crossover-trial-reset.sh`：
+>
+> ```bash
+> mv ~/Downloads/crossover-trial-reset.sh ~/crossover-trial-reset.sh
+> chmod +x ~/crossover-trial-reset.sh
+> ```
 
 ### 定时自动重置（推荐）
 
@@ -145,6 +170,7 @@ crontab -e
     <key>ProgramArguments</key>
     <array>
         <string>/Users/你的用户名/crossover-trial-reset.sh</string>
+        <!-- 把 你的用户名 改成实际用户名；或用 $HOME 写完整路径 /Users/baigeer/crossover-trial-reset.sh -->
     </array>
     <key>StartCalendarInterval</key>
     <dict>
