@@ -201,3 +201,5 @@ launchctl load ~/Library/LaunchAgents/com.user.crossover-reset.plist
 ## 免责声明
 
 此脚本仅供学习和研究用途。请遵守 CodeWeavers 的软件许可协议。
+
+本项目采用 [MIT License](LICENSE) 开源发布。
