@@ -1,121 +1,85 @@
 # CrossOver Trial Reset
 
-一个 macOS 脚本，用于重置 CrossOver 的 14 天试用期。
+[English](README.en.md) · 简体中文
 
-## ✅ 测试环境
+一个适用于 macOS 的 Bash 脚本，用于重置 CrossOver 的 14 天试用期状态。
 
-| 项目 | 版本 |
-|------|------|
-| 操作系统 | macOS 26.5.2 |
-| CrossOver | 26.2 |
-| 测试结果 | ✅ 重置成功，可继续试用 |
+> **免责声明**：本项目仅供个人学习与研究用途，不提供任何绕过软件许可的承诺。使用即表示你同意遵守 CodeWeavers 的软件许可协议；因使用本脚本产生的任何后果由使用者自行承担。
 
-## 原理
+## 文档导航
 
-CrossOver 通过以下方式记录试用信息：
+- [使用说明（English）](README.en.md)
+- [故障排查](docs/TROUBLESHOOTING.md) / [Troubleshooting (English)](docs/TROUBLESHOOTING.en.md)
+- [贡献指南与版本 Tag 规则](CONTRIBUTING.md)
+- [变更日志](CHANGELOG.md) / [Changelog (English)](CHANGELOG.en.md)
+- [安全说明](SECURITY.md)
 
-- **`com.codeweavers.CrossOver.plist`** — 存储 `FirstRunDate`（首次运行日期）和 `SULastCheckTime`
-- **`system.reg`（各 Bottle 内）** — 注册表中记录 CrossOver 试用状态
-- **`.update-timestamp`** — 各 Bottle 下的时间戳文件
+## 功能与原理
 
-脚本将上述文件中的日期回拨，从而重置试用倒计时。
+脚本依次执行以下操作：
+
+1. 在 `~/Applications/CrossOver.app` 与 `/Applications/CrossOver.app` 中定位 CrossOver。
+2. 通过 AppleScript 优雅退出 CrossOver；必要时回退到 `killall` / `pkill -f`，最多等待 10 秒。
+3. 将 plist 中的 `FirstRunDate` 与 `SULastCheckTime` 设置为当前 UTC 时间往前 3 小时（`date -u -v -3H`）。
+4. 删除每个 Bottle 的 `system.reg` 中以 `[Software\CodeWeavers\CrossOver\cxoffice]` 开头的条目及其后 6 行。
+5. 删除每个 Bottle 下的 `.update-timestamp` 文件。
+6. 发送两条 macOS 通知，然后重新启动 CrossOver。
 
 ### plist 实际存放位置
 
-CrossOver 26 起是 **sandboxed 应用**，`com.codeweavers.CrossOver.plist` 不在传统的 `~/Library/Preferences/`，而在沙盒容器里：
+CrossOver 26 起为沙盒应用，plist 不在传统的 `~/Library/Preferences/`，而在沙盒容器中。脚本按以下顺序探测，命中第一个存在的文件即写入：
 
-| 路径 | 适用情况 |
-|------|----------|
-| `~/Library/Containers/com.codeweavers.CrossOver/Data/Library/Preferences/com.codeweavers.CrossOver.plist` | **CrossOver 26+（默认）** |
-| `~/Library/Preferences/com.codeweavers.CrossOver.plist` | 旧版非沙盒 CrossOver |
+| 优先级 | 路径 | 适用情况 |
+| --- | --- | --- |
+| 1 | `~/Library/Containers/com.codeweavers.CrossOver/Data/Library/Preferences/com.codeweavers.CrossOver.plist` | CrossOver 26+（沙盒，默认） |
+| 2 | `~/Library/Preferences/com.codeweavers.CrossOver.plist` | 旧版非沙盒 CrossOver |
 
-脚本会按上表顺序自动探测，找到第一个存在的就改它。运行后日志里会打印实际改的路径：
+若两个路径都不存在，脚本会打印 `[WARNING] CrossOver plist not found in either sandboxed or non-sandboxed location...` 并跳过 plist 更新。这通常表示 CrossOver 尚未正常启动过，请先启动一次再运行脚本。
 
-```
-[INFO] Updating trial start date in: /Users/xxx/Library/Containers/com.codeweavers.CrossOver/Data/Library/Preferences/com.codeweavers.CrossOver.plist
-```
+## 测试环境
 
-如果只看到 `[WARNING] CrossOver plist not found in either ...`，说明你这台机器上 CrossOver 还没跑过、plist 还没生成——先正常启动一次 CrossOver 再跑脚本。
+| 项目 | 版本 |
+| --- | --- |
+| 操作系统 | macOS 26.5.2 |
+| CrossOver | 26.2 |
+| 结果 | 重置成功，可继续试用 |
 
-## 使用教程
+> 以上为维护者在标注环境中的实测记录；其他 macOS / CrossOver 版本未逐一验证，欢迎通过 Issue 反馈。
+
+## 快速开始
+
+### 准备
+
+- 完全退出 CrossOver（菜单栏 → CrossOver → 退出 CrossOver，或 `⌘Q`）。
+- 确认脚本来源可信；运行前建议先阅读脚本内容。
 
 ### 方法一：终端下载运行（推荐）
 
-适合习惯用命令行的用户。
-
-#### 第一步：下载脚本
-
-打开终端（在"启动台"→"其他"→"终端"），执行以下命令下载脚本：
-
 ```bash
 curl -O https://raw.githubusercontent.com/blackjaxx/crossover-trial-fix/main/crossover-trial-reset.sh
-```
-
-> 💡 下载后会保存在你当前所在的目录（默认是你的用户主文件夹 `~`）。
-
-#### 第二步：添加执行权限
-
-```bash
 chmod +x crossover-trial-reset.sh
-```
-
-#### 第三步：关闭 CrossOver
-
-如果 CrossOver 正在运行，请先完全退出它（菜单栏 → CrossOver → 退出 CrossOver，或快捷键 `⌘Q`）。
-
-#### 第四步：运行脚本
-
-```bash
 ./crossover-trial-reset.sh
 ```
 
----
+> 文件保存在执行命令时所在的目录（默认是用户主目录 `~`）。
 
-### 方法二：拖入终端运行（更简单）
+### 方法二：拖入终端运行（无需 chmod）
 
-适合不想敲命令的用户。
+1. 在浏览器打开 `https://raw.githubusercontent.com/blackjaxx/crossover-trial-fix/main/crossover-trial-reset.sh` 并下载到“下载”文件夹；或在仓库页面点击 `crossover-trial-reset.sh` → **Raw** → 按 `⌘S` 保存。
+2. 打开终端，输入 `bash `（注意末尾有一个空格）。
+3. 从 Finder 将下载的脚本拖入终端窗口，按回车执行。
 
-#### 第一步：下载脚本
+> 使用 `bash <文件路径>` 不要求脚本具备可执行权限。
 
-在浏览器中打开以下链接，脚本会自动下载到你的"下载"文件夹：
-
-👉 https://raw.githubusercontent.com/blackjaxx/crossover-trial-fix/main/crossover-trial-reset.sh
-
-或点击仓库页面中的 `crossover-trial-reset.sh` 文件 → 右上角 **Raw** 按钮 → 按 `⌘S` 保存到本地。
-
-#### 第二步：添加执行权限并运行
-
-**方式 A（两步走）：**
-
-1. 打开终端（在"启动台"→"其他"→"终端"）
-2. 在终端中输入 `chmod +x `（注意最后有一个空格）
-3. 从 Finder 中将下载的 `crossover-trial-reset.sh` 文件拖入终端窗口（会自动补全文件路径）
-4. 按回车执行
-5. 再输入 `./crossover-trial-reset.sh` 按回车运行
-
-**方式 B（一步到位）：**
-
-直接把脚本文件从 Finder 拖入终端窗口，按回车即可执行。
-
-> 💡 拖入终端时，终端会自动填入文件的完整路径，无需手动输入任何命令。
-
-#### 第三步：关闭 CrossOver
-
-如果 CrossOver 正在运行，请先完全退出它。
-
----
-
-### 脚本执行过程（两种方法通用）
-
-运行后终端会输出以下信息（无需任何操作，自动完成）：
+### 预期输出
 
 ```
 === CrossOver Trial Reset Script ===
-Started at: 2026-08-15 ...
+Started at: ...
 
 [INFO] CrossOver path: /Applications/CrossOver.app
 [INFO] Quitting CrossOver gracefully...
-[INFO] CrossOver exited.    # 若没在跑则显示 "No running CrossOver processes found."
+[INFO] CrossOver exited.
 [INFO] Updating trial start date in: /Users/xxx/Library/Containers/com.codeweavers.CrossOver/Data/Library/Preferences/com.codeweavers.CrossOver.plist
 [INFO] Cleaning system.reg entries from bottles...
   → Cleaned /Users/xxx/Library/Application Support/CrossOver/Bottles/.../system.reg
@@ -125,39 +89,36 @@ Started at: 2026-08-15 ...
 === Done ===
 ```
 
-运行结束后 CrossOver 会自动启动，此时试用期已重置。
+若 CrossOver 未运行，会显示 `No running CrossOver processes found.`；若 plist 未找到，会显示对应的 `[WARNING]`。
 
 ### 验证
 
-打开 CrossOver，查看菜单栏 → **CrossOver → 关于 CrossOver**，应该能看到试用天数已恢复为 14 天。
+打开 CrossOver → 菜单栏 **CrossOver → 关于 CrossOver**，确认试用天数已恢复为 14 天。
 
 ## 进阶用法
 
-> 下面的定时/自启都需要脚本存放在**固定路径**且**可执行**。建议放到 `~/crossover-trial-reset.sh`：
+> 定时/自启需要脚本位于固定路径且可执行。建议先执行：
 >
 > ```bash
 > mv ~/Downloads/crossover-trial-reset.sh ~/crossover-trial-reset.sh
 > chmod +x ~/crossover-trial-reset.sh
 > ```
 
-### 定时自动重置（推荐）
+### 定时自动重置
 
-如果你不想每次手动运行，可以用 crontab 设置定时任务，每 14 天自动执行一次：
+使用 crontab 在每月 1 日、15 日 03:00 执行：
 
 ```bash
-# 编辑 crontab
 crontab -e
-```
-
-添加以下行（每月 1 日和 15 日凌晨 3 点自动重置）：
-
-```
+# 加入以下行
 0 3 1,15 * * $HOME/crossover-trial-reset.sh
 ```
 
-### 放到 LaunchAgent 开机自启
+> 若定时任务未生效，请检查 cron 是否拥有足够权限，参见[故障排查](docs/TROUBLESHOOTING.md)。
 
-创建文件 `~/Library/LaunchAgents/com.user.crossover-reset.plist`，填入以下内容：
+### LaunchAgent 定时自启
+
+创建 `~/Library/LaunchAgents/com.user.crossover-reset.plist`：
 
 ```xml
 <?xml version="1.0" encoding="UTF-8"?>
@@ -169,8 +130,7 @@ crontab -e
     <string>com.user.crossover-reset</string>
     <key>ProgramArguments</key>
     <array>
-        <string>/Users/你的用户名/crossover-trial-reset.sh</string>
-        <!-- 把 你的用户名 改成实际用户名；或用 $HOME 写完整路径 /Users/baigeer/crossover-trial-reset.sh -->
+        <string>/Users/REPLACE_WITH_YOUR_USERNAME/crossover-trial-reset.sh</string>
     </array>
     <key>StartCalendarInterval</key>
     <dict>
@@ -185,21 +145,49 @@ crontab -e
 </plist>
 ```
 
-然后加载：
+将 `REPLACE_WITH_YOUR_USERNAME` 替换为实际用户名，然后加载：
 
 ```bash
 launchctl load ~/Library/LaunchAgents/com.user.crossover-reset.plist
 ```
 
-## 注意事项
+停用：`launchctl unload ~/Library/LaunchAgents/com.user.crossover-reset.plist`。
 
-- ⚠️ **运行前请关闭 CrossOver**（脚本会强制结束进程，未保存的数据可能丢失）
-- 每次 14 天试用到期后，再次运行此脚本即可
-- 仅适用于 macOS（CrossOver for Mac）
-- 脚本不会影响你已安装的 Bottle 和 Windows 软件
+## 故障排查
 
-## 免责声明
+常见问题与处理方式见 [故障排查（中文）](docs/TROUBLESHOOTING.md) / [Troubleshooting (English)](docs/TROUBLESHOOTING.en.md)。提交 Issue 前请先查阅该文档。
 
-此脚本仅供学习和研究用途。请遵守 CodeWeavers 的软件许可协议。
+## 项目结构
 
-本项目采用 [MIT License](LICENSE) 开源发布。
+```
+crossover-trial-fix/
+├── .editorconfig                 # 编辑器与换行规范
+├── .gitattributes                # 行尾与文本属性
+├── .gitignore                    # 本地临时文件忽略规则
+├── .github/
+│   ├── ISSUE_TEMPLATE/           # Issue 表单模板
+│   └── PULL_REQUEST_TEMPLATE.md  # PR 模板
+├── docs/
+│   ├── TROUBLESHOOTING.md        # 故障排查（中文）
+│   └── TROUBLESHOOTING.en.md     # 故障排查（英文）
+├── CHANGELOG.md / CHANGELOG.en.md
+├── CONTRIBUTING.md               # 贡献指南与版本 Tag 规则
+├── LICENSE                       # MIT
+├── README.md / README.en.md
+├── SECURITY.md                   # 安全反馈
+└── crossover-trial-reset.sh      # 唯一可执行脚本（路径保持不变）
+```
+
+> 脚本保留在仓库根目录，确保历史下载链接与“拖入终端”的用法继续有效。
+
+## 版本与 Tag
+
+当前版本：`v0.2.0`。版本 tag 采用 `vMAJOR.MINOR.PATCH`（SemVer）格式，预发布使用 `vX.Y.Z-rc.N`。完整规则见 [CONTRIBUTING.md](CONTRIBUTING.md)。
+
+## 贡献
+
+欢迎提交 Issue 与 Pull Request，请先阅读 [CONTRIBUTING.md](CONTRIBUTING.md)。
+
+## 许可证
+
+[MIT License](LICENSE) © 2026 blackjaxx。

@@ -1,0 +1,44 @@
+name: 功能建议 / Feature request
+description: 提出改进建议 / Suggest an improvement
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        请用中文或英文填写。Feasible changes that keep the script's current invocation style are preferred.
+        请优先提出保持脚本现有调用方式的改进。
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: 要解决的问题 / Problem to solve
+      description: 你遇到了什么限制？/ What limitation are you facing?
+    validations:
+      required: true
+
+  - type: textarea
+    id: solution
+    attributes:
+      label: 建议方案 / Proposed solution
+      description: 希望如何改进？/ How would you like it to work?
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: 替代方案 / Alternatives considered
+      description: 是否考虑过其他方式？/ Have you considered other approaches?
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: compatibility
+    attributes:
+      label: 兼容性确认 / Compatibility
+      options:
+        - label: 该建议不改变脚本默认行为与仓库根目录路径 / This does not change default behavior or the script's root path
+          required: false
+        - label: 我了解涉及许可校验绕过或隐私数据的贡献不会被接受 / I understand contributions bypassing license checks or collecting private data will not be accepted
+          required: true

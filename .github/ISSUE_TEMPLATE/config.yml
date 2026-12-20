@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 故障排查 / Troubleshooting
+    url: https://github.com/blackjaxx/crossover-trial-fix/blob/main/docs/TROUBLESHOOTING.md
+    about: 先查看常见问题与解决方法 / Check common issues and fixes first
+  - name: 安全漏洞 / Security vulnerability
+    url: https://github.com/blackjaxx/crossover-trial-fix/security/advisories/new
+    about: 请私有报告，不要公开披露 / Report privately, do not disclose publicly
