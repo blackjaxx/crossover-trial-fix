@@ -1,0 +1,83 @@
+name: Bug 报告 / Bug report
+description: 报告脚本异常或文档问题 / Report a script or documentation issue
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        请用中文或英文填写。提交前请先阅读[故障排查](https://github.com/blackjaxx/crossover-trial-fix/blob/main/docs/TROUBLESHOOTING.md)。
+        Please fill this in either Chinese or English. Read the [troubleshooting guide](https://github.com/blackjaxx/crossover-trial-fix/blob/main/docs/TROUBLESHOOTING.en.md) first.
+
+  - type: input
+    id: macos-version
+    attributes:
+      label: macOS 版本 / macOS version
+      description: 例如 / e.g. 26.5.2
+      placeholder: "26.5.2"
+    validations:
+      required: true
+
+  - type: input
+    id: crossover-version
+    attributes:
+      label: CrossOver 版本 / CrossOver version
+      description: 例如 / e.g. 26.2
+      placeholder: "26.2"
+    validations:
+      required: true
+
+  - type: input
+    id: script-version
+    attributes:
+      label: 脚本版本 / Script version
+      description: Tag 或 commit，例如 / tag or commit, e.g. v0.2.0
+      placeholder: "v0.2.0"
+    validations:
+      required: true
+
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: 问题描述 / What happened
+      description: 实际发生了什么？/ What actually happened?
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: 复现步骤 / Steps to reproduce
+      value: |
+        1.
+        2.
+        3.
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: 预期结果 / Expected behavior
+      description: 你期望发生什么？/ What did you expect to happen?
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: 终端输出 / Terminal output
+      description: 请遮盖用户名、绝对路径等敏感信息 / Redact usernames and absolute paths
+      render: shell
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: checklist
+    attributes:
+      label: 确认 / Checklist
+      options:
+        - label: 我已阅读故障排查文档 / I have read the troubleshooting guide
+          required: true
+        - label: 我已移除日志中的敏感信息 / I have redacted sensitive information from the logs
+          required: true
